@@ -1,0 +1,33 @@
+name: APK Yaratish
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v3
+
+      - name: Node.js o'rnatish
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Capacitor muhitini qurish
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Galaba" "com.nodirbek.galaba" --web-dir .
+          npx cap add android
+          npx cap copy android
+
+      - name: APK-ni yig'ish (Gradle)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayyor APK-ni saqlash
+        uses: actions/upload-artifact@v3
+        with:
+          name: Galaba-Robot-App
+          path: android/app/build/outputs/apk/debug/app-debug.apk
